@@ -19,6 +19,7 @@ export type Battle = {
   topic: string
   status: 'queued' | 'live' | 'done'
   winner: FighterId | null
+  verdict?: string | null
   round_label: string
   created_at: string
 }
