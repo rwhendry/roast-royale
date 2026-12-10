@@ -98,31 +98,23 @@ function clean(s: string): string {
 function burnPrompt(me: FighterId, them: FighterId, topic: string, transcript: string[], round: number) {
   const a = LORE[me];
   const b = LORE[them];
-  const last = transcript.length ? transcript[transcript.length - 1] : "";
-  return [
-    `You are ${a.name} (${a.who}) at a roast battle held in a Singapore kopitiam during a hackathon. The crowd is chill Singaporean devs drinking kopi, and they only laugh at jokes that feel local.`,
-    `Opponent: ${b.name} (${b.who}). Ammo you can use against them (pick ONE thing, never list several): ${b.weak}.`,
-    `Topic of this round: "${topic}". Round ${round} of ${ROUNDS}.`,
-    transcript.length ? `Burns so far (don't repeat any joke or premise already used):\n${transcript.join("\n")}` : "",
-    last && !last.startsWith(a.name) ? "You can flip their last burn back on them, but only if it gets a bigger laugh than a fresh angle." : "",
-    `You're funny the way the best Singapore comedians are: deadpan, observational, a bit kurang ajar. Not cringe, not try-hard.
-RULES:
-- Each burn: 8 to 22 words, said out loud to "you". ONE idea. The twist/punch word comes LAST.
-- The topic is just the vibe. DON'T restate it in every line. Never start with "You chope" or "You'd".
-- Singlish: at most 1 or 2 words (lah, sia, walao, alamak, paiseh, bo jio, kena, steady), and only where a local would actually say them.
-- Already used, so BANNED: any premise or reference that appears in the burns so far (e.g. if Stadia, glue on pizza, LinkedIn or Great question are already used, find something else).
-- No emojis, no hashtags, no "business model", no "whole personality", no "B2B".
-Write 6 candidate burns, each using a DIFFERENT technique:
-1. MISDIRECTION: sounds like a compliment or a normal SG observation, then the last 3 words stab.
-2. "You so ___ until ___": classic Singlish exaggeration, absurd and visual.
-3. ACT-OUT: quote what they'd actually say in an SG situation (to an auntie, the MRT announcer, the ICA officer, an NS encik), using their real verbal tics.
-4. ANALOGY: they're like a specific Singapore thing (a broken ERP gantry, a chope tissue on an empty table, Circle Line at 6pm, a durian on the bus), with a surprising reason why.
-5. COMEBACK: flip the opponent's last burn back on them (if there's no last burn, do a savage opener instead).
-6. WILDCARD: the meanest, most unexpected one.
-Output ONLY the 6 burns, one per line, numbered 1-6. Nothing else.`,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  const last = transcript.at(-1);
+  return `You're playing a Singapore roast battle like Quiplash. You are ${a.name} (${a.who}). Your opponent is ${b.name} (${b.who}).
+Things everyone knows about ${b.name}: ${b.weak}.
+Topic: ${topic}
+${last ? `They just roasted you: ${last}\nBurn them BACK. Don't defend yourself, just counter-attack.` : "You open the battle. Roast them."}
+${transcript.length > 1 ? `Don't reuse these jokes:\n${transcript.slice(0, -1).join("\n")}` : ""}
+
+Write the FUNNIEST possible burn. Be edgy, unexpected and concise, like a winning Quiplash answer: UNDER 12 WORDS, pure punchline, no setup sentence, no explaining.
+Make it feel Singaporean: a Singlish word if natural (lah, sia, walao, kena, bo jio), or a local thing (hawker, chope, MRT, BTO, NS, CPF, auntie, ERP, kopi, Shopee, durian).
+Taste examples (don't reuse):
+- Your answers like MRT announcements: confident, delayed, then wrong platform.
+- Even kopitiam uncle's calculator hallucinate less than you.
+- Bard was your NS name, is it.
+- You're the tissue packet choping an empty table forever.
+- Walao, rate limited before the kopi even cooled.
+
+Write 6 different burns, one per line. Nothing else.`;
 }
 
 async function pickBest(me: FighterId, them: FighterId, raw: string, transcript: string[]): Promise<string> {
@@ -130,17 +122,17 @@ async function pickBest(me: FighterId, them: FighterId, raw: string, transcript:
     .split("\n")
     .map((l) => l.trim().replace(/^\d+[.)]\s*/, "").replace(/^(MISDIRECTION|ANALOGY|ACT-OUT|COMEBACK|WILDCARD|"?YOU SO[^:]*)\s*:\s*/i, ""))
     .map(clean)
-    .filter((l) => l.split(/\s+/).length >= 5);
+    .filter((l) => l.split(/\s+/).length >= 3 && l.split(/\s+/).length <= 18);
   if (cands.length <= 1) return cands[0] ?? clean(raw);
   const prompt = [
     `You are a brutal comedy editor for a Singapore roast battle. ${LORE[me].name} is roasting ${LORE[them].name}.`,
     transcript.length ? `Already said (penalize repeats):\n${transcript.join("\n")}` : "",
     `Candidates:\n${cands.map((c, i) => `${i + 1}. ${c}`).join("\n")}`,
-    "Pick the ONE that would make a room of Singaporean devs actually laugh out loud: surprising, specific, quick, local. Penalize the formulaic, the try-hard Singlish and the over-explained. You may cut a few words to make it punchier, but don't change the joke. Output ONLY the final burn text.",
+    "You judge Quiplash for a Singaporean crowd. Pick the answer that gets the biggest laugh: shortest, most surprising, a punchline that hits instantly. Penalize anything that needs explaining, generic AI jokes and forced Singlish. If it's a reply, it must clearly burn the opponent back. You may cut words but not add them. Output ONLY the chosen burn.",
   ].filter(Boolean).join("\n\n");
   try {
     const out = clean(await invoke("claude", prompt));
-    if (out.split(/\s+/).length >= 5) return out;
+    if (out.split(/\s+/).length >= 3) return out;
   } catch (e) {
     console.error("editor failed", e);
   }
