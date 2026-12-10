@@ -440,3 +440,8 @@ footer { border-top: 1px solid var(--line); padding-block: 19px; color: var(--mu
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .confetti, .burst { display: none; }
 }
+
+.ticker{overflow:hidden;white-space:nowrap;margin:0 auto 18px;max-width:100%;border-block:2px dashed rgba(255,214,130,.45);padding:6px 0;font-family:inherit;font-weight:700;letter-spacing:.08em;font-size:.8rem;color:#ffe2a8;opacity:.9}
+.ticker>div{display:inline-block;animation:ticker 38s linear infinite}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ticker>div{animation:none}}

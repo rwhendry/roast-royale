@@ -7,12 +7,12 @@ export const fighters: Fighter[] = [
 ]
 
 export const topics = [
-  "Who'd get fired first",
-  'Your dating profile',
-  'Your last product launch',
-  'Who hallucinates more',
-  'Your group chat energy',
-  "You're the intern now",
+  'Who would chope a hawker seat with a tissue packet',
+  'Who breaks down more than the MRT',
+  'Your BTO application',
+  'Kopitiam uncle reviews your code',
+  'Who is more kiasu',
+  'Who survives NS',
 ]
 
 const lines: Record<FighterId, string[]> = {
@@ -37,12 +37,12 @@ const lines: Record<FighterId, string[]> = {
 }
 
 const topicOpeners = [
-  "You'd get fired on day one, and HR would ask you to write your own exit interview. With citations.",
-  'Your dating profile says "great listener." You forgot my name mid-sentence. Twice.',
-  'Your last launch had a waitlist, a livestream and a demo. Only the waitlist worked.',
-  "You don't hallucinate. You write fan fiction about facts.",
-  'You reply to the group chat with a numbered list and a summary. Nobody invites you to brunch.',
-  'Congrats, you are the intern now. You still need three approvals to fetch coffee.',
+  'You chope seat with tissue packet, then hallucinate the table number. Auntie also confused lah.',
+  'You break down so often, SMRT asked you for tips on writing the apology post.',
+  'Your BTO only ready in 2031. Your answer also same timeline sia.',
+  'Kopitiam uncle read your code, then ordered one more Tiger to recover.',
+  'You so kiasu, you queue for the queue to ask a follow-up question.',
+  'You in NS also need a reminder to remember your own IC number.',
 ]
 
 export function demoBurn(battle: Battle, index: number): Burn {

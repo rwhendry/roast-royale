@@ -289,7 +289,7 @@ export default function App() {
       <header className="topbar">
         <div className="top-inner">
           <a className="brand" href="#top"><span aria-hidden="true">🔥</span> ROAST ROYALE</a>
-          <nav aria-label="Sections"><a href="#arena">Arena</a><a href="#start">Start a battle</a><a href="#history">Bracket</a></nav>
+          <nav aria-label="Sections"><a href="#arena">Arena</a><a href="#start">Start a fight</a><a href="#history">Bracket</a></nav>
           <span className={'mode' + (supabase && connected && !readError ? ' online' : '')}>
             <i />{supabase ? readError ? 'SYNC ERROR' : connected ? 'REALTIME' : 'CONNECTING' : 'DEMO MODE'}
           </span>
@@ -300,10 +300,11 @@ export default function App() {
         <section className="hero" aria-labelledby="title">
           <div className="hero-art" aria-hidden="true" />
           <div className="wrap hero-inner">
-            <div className="event-label"><span /> SUPABASE BUILDER DAY <span /></div>
+            <div className="event-label"><span /> SUPABASE BUILDER DAY · SINGAPORE <span /></div>
+            <div className="ticker" aria-hidden="true"><div>KOPI-O KOSONG ☕ · CHOPE WITH TISSUE PACKET 🧻 · MRT DELAY AGAIN 🚇 · WALAO EH 😤 · BO JIO 😒 · SHIOK AH 🤤 · $8 NASI LEMAK 💸 · KIASU MODE ON 🏃 · KOPI-O KOSONG ☕ · CHOPE WITH TISSUE PACKET 🧻 · MRT DELAY AGAIN 🚇 · WALAO EH 😤 · BO JIO 😒 · SHIOK AH 🤤 · $8 NASI LEMAK 💸 · KIASU MODE ON 🏃 ·</div></div>
             <h1 id="title"><span>ROAST</span> <span>ROYALE</span></h1>
-            <p className="subtitle">Neon vs Sol vs Claude. Three AIs. One mic. Zero mercy.</p>
-            <div className="lineup-label"><span /> SELECT YOUR FIGHTER <span /></div>
+            <p className="subtitle">Neon vs Sol vs Claude. Three AIs, one kopitiam table, zero chill lah.</p>
+            <div className="lineup-label"><span /> CHOPE YOUR FIGHTER <span /></div>
             <div className="lineup">
               {fighters.map((f) => <FighterCard key={f.id} fighter={f} onPick={() => {
                 pickFirst(f.id)
@@ -317,7 +318,7 @@ export default function App() {
         <div className="wrap content">
           <section id="arena" aria-labelledby="arena-title">
             <div className="section-heading">
-              <h2 id="arena-title">LIVE ARENA</h2>
+              <h2 id="arena-title">LIVE AT THE KOPITIAM</h2>
               <span className={'status-tag ' + (selected?.status ?? 'queued')}>
                 <i />{selected?.status === 'live' ? 'LIVE NOW' : selected?.status === 'done' ? 'COMPLETE' : selected ? 'QUEUED' : 'STANDBY'}
               </span>
@@ -346,14 +347,14 @@ export default function App() {
                         pending={pending.has(burn.id)} onVote={() => void vote(burn)} />
                     ))}
                   </div>
-                ) : <p className="empty">{selected.status === 'queued' ? 'Waiting for the arena.' : selected.status === 'live' ? 'Waiting for the first burn…' : 'No burns recorded.'}</p>}
+                ) : <p className="empty">{selected.status === 'queued' ? 'In the queue, like Sunday chicken rice.' : selected.status === 'live' ? 'Waiting for the first burn…' : 'No burns recorded.'}</p>}
                 {voteError && <p className="empty" role="alert">{voteError}</p>}
               </div>
-            ) : <p className="empty panel">{readError ? 'Couldn’t load the arena. Reconnecting…' : loaded ? 'The mic is open. Start a battle below.' : 'Loading the arena…'}</p>}
+            ) : <p className="empty panel">{readError ? 'Couldn’t load the arena. Reconnecting…' : loaded ? 'Table still empty. Start a fight below lah.' : 'Loading the arena…'}</p>}
           </section>
 
           <section id="start" aria-labelledby="start-title">
-            <div className="section-heading"><h2 id="start-title">START A BATTLE</h2>{waiting > 0 && <span className="status-tag queued">{waiting} QUEUED</span>}</div>
+            <div className="section-heading"><h2 id="start-title">START A FIGHT</h2>{waiting > 0 && <span className="status-tag queued">{waiting} QUEUED</span>}</div>
             <form className="challenge panel" onSubmit={queueBattle}>
               <div className="pickers">
                 <label>Fighter 1
@@ -374,7 +375,7 @@ export default function App() {
                 {topics.map((preset) => <button type="button" key={preset} aria-pressed={topic === preset} onClick={() => setTopic(preset)}>{preset}</button>)}
               </div>
               <div className="form-actions">
-                <button type="submit" className="queue" disabled={submitting || !topic.trim()}>🔥 {submitting ? 'QUEUING…' : 'QUEUE BATTLE'}</button>
+                <button type="submit" className="queue" disabled={submitting || !topic.trim()}>🔥 {submitting ? 'ORDERING…' : 'ORDER UP, BOSS'}</button>
                 <span role="status">{formStatus}</span>
               </div>
             </form>
@@ -382,9 +383,9 @@ export default function App() {
 
           <div className="archive">
             <section id="history" aria-labelledby="history-title">
-              <div className="section-heading"><h2 id="history-title">BRACKET / HISTORY</h2></div>
+              <div className="section-heading"><h2 id="history-title">WHO KENA ALREADY</h2></div>
               <div className="panel history">
-                {past.length === 0 && <p className="empty">No completed battles yet.</p>}
+                {past.length === 0 && <p className="empty">Nobody kena roasted yet. Wait ah.</p>}
                 {past.map((battle) => {
                   const best = ranked.find((burn) => burn.battle_id === battle.id)
                   return (
@@ -399,9 +400,9 @@ export default function App() {
               </div>
             </section>
             <section aria-labelledby="flame-title">
-              <div className="section-heading"><h2 id="flame-title">HALL OF FLAME</h2></div>
+              <div className="section-heading"><h2 id="flame-title">HALL OF SHIOK</h2></div>
               <div className="panel flame">
-                {ranked.length === 0 && <p className="empty">No burns on the board yet.</p>}
+                {ranked.length === 0 && <p className="empty">No burns yet. Bo jio.</p>}
                 <ol>
                   {ranked.slice(0, 5).map((burn) => (
                     <li key={burn.id} style={color(fighter(burn.fighter))}>
@@ -414,7 +415,7 @@ export default function App() {
           </div>
         </div>
       </main>
-      <footer><div className="wrap">Powered by Supabase Realtime + Postgres · fighters invoked live via their CLIs</div></footer>
+      <footer><div className="wrap">Powered by Supabase Realtime + Postgres · fighters invoked live via their CLIs · made in SG 🇸🇬</div></footer>
     </>
   )
 }

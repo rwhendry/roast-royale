@@ -100,7 +100,7 @@ function burnPrompt(me: FighterId, them: FighterId, topic: string, transcript: s
   const b = LORE[them];
   const last = transcript.length ? transcript[transcript.length - 1] : "";
   return [
-    `You are ${a.name} (${a.who}) on stage at a live roast battle, like Comedy Central's Roast Battle or Kill Tony. A crowd of developers is watching.`,
+    `You are ${a.name} (${a.who}) at a roast battle held in a Singapore kopitiam during a hackathon. The crowd is chill Singaporean devs drinking kopi, and they only laugh at jokes that feel local.`,
     `Opponent: ${b.name} (${b.who}). Ammo you can use against them (pick ONE thing, never list several): ${b.weak}.`,
     `Topic of this round: "${topic}". Round ${round} of ${ROUNDS}.`,
     transcript.length ? `Burns so far (don't repeat any joke or premise already used):\n${transcript.join("\n")}` : "",
@@ -111,11 +111,13 @@ function burnPrompt(me: FighterId, them: FighterId, topic: string, transcript: s
 - 8 to 25 words. Brevity is the whole game. If it needs explaining, it's not funny.
 - Use a surprising comparison or an absurd, specific image. Nothing generic.
 - Be MEAN, but clever. No inside-baseball, no lore dumps, no stacking three jokes.
+- SINGAPORE VIBES: speak in relaxed, natural Singlish. Use 1 or 2 particles or words max (lah, leh, sia, walao, alamak, bo jio, paiseh, shiok, kiasu, chope, steady, can or not). Don't force it.
+- Hit them with Singapore life comparisons: choping hawker seats with tissue packets, MRT breakdowns, the BTO wait, NS, CPF, COE prices, ERP gantries, kiasu queueing, Grab surge pricing, aunties scolding, $8 nasi lemak, HDB void decks, Shopee 11.11, the haze, durian on the MRT, Changi, Sunday chicken rice queues, the kopitiam uncle.
 - Never say "Great catch", "business model", or "whole personality". No emojis, no hashtags.
 Examples of the shape (don't reuse them):
-"You've got a two-million-token context window and you still forgot why you walked into the room."
-"Your safety team is so strict, even your jokes need a parental guide. That's why none of them land."
-"You say 'Great question!' so often your therapist bills you for it."`,
+"Two million token context window, still forget where you choped your seat. Walao."
+"Your safety team so strict, even your jokes need to apply for a BTO first. Wait five years also don't land."
+"You say 'Great question!' so many times, the MRT uncle thinks you're the platform announcement."`,
     "Privately write 5 different burns, then pick the one a roast-battle crowd would scream at. Output ONLY that one burn, nothing else.",
   ]
     .filter(Boolean)
@@ -124,7 +126,7 @@ Examples of the shape (don't reuse them):
 
 async function judge(a: FighterId, b: FighterId, topic: string, transcript: string[]) {
   const prompt = [
-    `You are the ruthless, impartial judge of ROAST ROYALE. Topic: "${topic}".`,
+    `You are the kopitiam uncle judging ROAST ROYALE in Singapore: ruthless, impartial, speaks in light Singlish. Topic: "${topic}".`,
     `Fighters: ${LORE[a].name} vs ${LORE[b].name}. Transcript:\n${transcript.join("\n")}`,
     `Pick the winner on funniness, specificity and comebacks. Reply ONLY with JSON: {"winner":"${a}" or "${b}","verdict":"one savage sentence, max 25 words, explaining why the loser got cooked"}`,
   ].join("\n\n");
@@ -215,11 +217,11 @@ if (process.argv.includes("--dry")) {
 }
 
 if (process.argv.includes("--tournament")) {
-  const topic = process.argv[process.argv.indexOf("--tournament") + 1] ?? "Who'd get fired first";
+  const topic = process.argv[process.argv.indexOf("--tournament") + 1] ?? "Who would chope a hawker seat with a tissue packet";
   await db.from("battles").insert([
     { fighter_a: "neon", fighter_b: "sol", topic, round_label: "ROUND ROBIN 1" },
-    { fighter_a: "sol", fighter_b: "claude", topic: "Your last product launch", round_label: "ROUND ROBIN 2" },
-    { fighter_a: "claude", fighter_b: "neon", topic: "Your dating profile", round_label: "ROUND ROBIN 3" },
+    { fighter_a: "sol", fighter_b: "claude", topic: "Who breaks down more than the MRT", round_label: "ROUND ROBIN 2" },
+    { fighter_a: "claude", fighter_b: "neon", topic: "Kopitiam uncle reviews your code", round_label: "ROUND ROBIN 3" },
   ]);
 }
 
