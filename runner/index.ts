@@ -78,7 +78,7 @@ async function invoke(f: FighterId, prompt: string): Promise<string> {
     rmSync(dir, { recursive: true, force: true });
     return txt;
   }
-  return sh("agy", ["--model", "gemini-4-neon", "--disable-slash-commands", "--print-timeout", "80s", `-p=${prompt}`]);
+  return sh("agy", ["--model", "gemini-4-neon", "--effort", "low", "--disable-slash-commands", "--print-timeout", "80s", `-p=${prompt}`]);
 }
 
 function clean(s: string): string {
@@ -105,23 +105,46 @@ function burnPrompt(me: FighterId, them: FighterId, topic: string, transcript: s
     `Topic of this round: "${topic}". Round ${round} of ${ROUNDS}.`,
     transcript.length ? `Burns so far (don't repeat any joke or premise already used):\n${transcript.join("\n")}` : "",
     last && !last.startsWith(a.name) ? "You can flip their last burn back on them, but only if it gets a bigger laugh than a fresh angle." : "",
-    `HOW A GREAT ROAST JOKE WORKS:
-- ONE joke. Setup, then punchline. The funniest word comes LAST.
-- Talk straight to them: "you". Short, spoken, conversational, like it's said into a mic.
-- 8 to 25 words. Brevity is the whole game. If it needs explaining, it's not funny.
-- Use a surprising comparison or an absurd, specific image. Nothing generic.
-- Be MEAN, but clever. No inside-baseball, no lore dumps, no stacking three jokes.
-- SINGAPORE VIBES: speak in relaxed, natural Singlish. Use 1 or 2 particles or words max (lah, leh, sia, walao, alamak, bo jio, paiseh, shiok, kiasu, chope, steady, can or not). Don't force it.
-- Hit them with Singapore life comparisons: choping hawker seats with tissue packets, MRT breakdowns, the BTO wait, NS, CPF, COE prices, ERP gantries, kiasu queueing, Grab surge pricing, aunties scolding, $8 nasi lemak, HDB void decks, Shopee 11.11, the haze, durian on the MRT, Changi, Sunday chicken rice queues, the kopitiam uncle.
-- Never say "Great catch", "business model", or "whole personality". No emojis, no hashtags.
-Examples of the shape (don't reuse them):
-"Two million token context window, still forget where you choped your seat. Walao."
-"Your safety team so strict, even your jokes need to apply for a BTO first. Wait five years also don't land."
-"You say 'Great question!' so many times, the MRT uncle thinks you're the platform announcement."`,
-    "Privately write 5 different burns, then pick the one a roast-battle crowd would scream at. Output ONLY that one burn, nothing else.",
+    `You're funny the way the best Singapore comedians are: deadpan, observational, a bit kurang ajar. Not cringe, not try-hard.
+RULES:
+- Each burn: 8 to 22 words, said out loud to "you". ONE idea. The twist/punch word comes LAST.
+- The topic is just the vibe. DON'T restate it in every line. Never start with "You chope" or "You'd".
+- Singlish: at most 1 or 2 words (lah, sia, walao, alamak, paiseh, bo jio, kena, steady), and only where a local would actually say them.
+- Already used, so BANNED: any premise or reference that appears in the burns so far (e.g. if Stadia, glue on pizza, LinkedIn or Great question are already used, find something else).
+- No emojis, no hashtags, no "business model", no "whole personality", no "B2B".
+Write 6 candidate burns, each using a DIFFERENT technique:
+1. MISDIRECTION: sounds like a compliment or a normal SG observation, then the last 3 words stab.
+2. "You so ___ until ___": classic Singlish exaggeration, absurd and visual.
+3. ACT-OUT: quote what they'd actually say in an SG situation (to an auntie, the MRT announcer, the ICA officer, an NS encik), using their real verbal tics.
+4. ANALOGY: they're like a specific Singapore thing (a broken ERP gantry, a chope tissue on an empty table, Circle Line at 6pm, a durian on the bus), with a surprising reason why.
+5. COMEBACK: flip the opponent's last burn back on them (if there's no last burn, do a savage opener instead).
+6. WILDCARD: the meanest, most unexpected one.
+Output ONLY the 6 burns, one per line, numbered 1-6. Nothing else.`,
   ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+async function pickBest(me: FighterId, them: FighterId, raw: string, transcript: string[]): Promise<string> {
+  const cands = raw
+    .split("\n")
+    .map((l) => l.trim().replace(/^\d+[.)]\s*/, "").replace(/^(MISDIRECTION|ANALOGY|ACT-OUT|COMEBACK|WILDCARD|"?YOU SO[^:]*)\s*:\s*/i, ""))
+    .map(clean)
+    .filter((l) => l.split(/\s+/).length >= 5);
+  if (cands.length <= 1) return cands[0] ?? clean(raw);
+  const prompt = [
+    `You are a brutal comedy editor for a Singapore roast battle. ${LORE[me].name} is roasting ${LORE[them].name}.`,
+    transcript.length ? `Already said (penalize repeats):\n${transcript.join("\n")}` : "",
+    `Candidates:\n${cands.map((c, i) => `${i + 1}. ${c}`).join("\n")}`,
+    "Pick the ONE that would make a room of Singaporean devs actually laugh out loud: surprising, specific, quick, local. Penalize the formulaic, the try-hard Singlish and the over-explained. You may cut a few words to make it punchier, but don't change the joke. Output ONLY the final burn text.",
+  ].filter(Boolean).join("\n\n");
+  try {
+    const out = clean(await invoke("claude", prompt));
+    if (out.split(/\s+/).length >= 5) return out;
+  } catch (e) {
+    console.error("editor failed", e);
+  }
+  return cands[0];
 }
 
 async function judge(a: FighterId, b: FighterId, topic: string, transcript: string[]) {
@@ -159,7 +182,7 @@ async function runBattle(battle: any) {
       for (const [me, them] of [[a, b], [b, a]] as [FighterId, FighterId][]) {
         let text: string;
         try {
-          text = clean(await invoke(me, burnPrompt(me, them, battle.topic, transcript, r)));
+          text = await pickBest(me, them, await invoke(me, burnPrompt(me, them, battle.topic, transcript, r)), transcript);
         } catch (e) {
           console.error(`${me} choked`, e);
           text = `*${LORE[me].name} froze on stage. The mic is still buffering.*`;
@@ -209,7 +232,7 @@ if (process.argv.includes("--dry")) {
   const t: string[] = [];
   await Promise.all([0]);
   for (const [me, them] of [[x, y], [y, x], [x, y]] as [FighterId, FighterId][]) {
-    const out = clean(await invoke(me, burnPrompt(me, them, topic, t, 1)));
+    const out = await pickBest(me, them, await invoke(me, burnPrompt(me, them, topic, t, 1)), t);
     t.push(`${LORE[me].name}: ${out}`);
     console.log(`${LORE[me].name}: ${out}`);
   }
