@@ -212,6 +212,25 @@ function BattleStory({ battle, burns, fighter, score, voted, pending, onVote }: 
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [visible, setVisible] = useState(false)
   const [held, setHeld] = useState(false)
+  const [full, setFull] = useState(false)
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') setFull(false) }
+    function onFs() { if (!document.fullscreenElement) setFull(false) }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('fullscreenchange', onFs)
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('fullscreenchange', onFs) }
+  }, [])
+  useEffect(() => {
+    document.body.classList.toggle('story-open', full)
+  }, [full])
+  function toggleFull() {
+    const next = !full
+    setFull(next)
+    try {
+      if (next) void document.documentElement.requestFullscreen?.().catch(() => {})
+      else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+    } catch { /* ignore */ }
+  }
   const paused = !playing || held || !visible
   const story = useRef<HTMLElement>(null)
   const fill = useRef<HTMLSpanElement>(null)
@@ -291,7 +310,9 @@ function BattleStory({ battle, burns, fighter, score, voted, pending, onVote }: 
   }
 
   return (
-    <article className="story" aria-label="Battle story" ref={story} style={color(speaker)}
+    <>
+    {!full && <button type="button" className="story-launch" onClick={toggleFull}>📺 WATCH FULLSCREEN</button>}
+    <article className={'story' + (full ? ' story-full' : '')} aria-label="Battle story" ref={story} style={color(speaker)}
       data-paused={held || !visible} data-waiting={!timed} onPointerDown={startPress} onPointerMove={movePress}
       onPointerUp={endPress} onPointerCancel={endPress} onLostPointerCapture={endPress}
       onContextMenu={(event) => { if (press.current) event.preventDefault() }}
@@ -314,10 +335,22 @@ function BattleStory({ battle, burns, fighter, score, voted, pending, onVote }: 
           <div><strong>{speaker.name}</strong><span>{knockout ? 'Final' : 'Round ' + round}</span></div>
           <small>vs {opponent.name}</small>
         </div>
+        <button className="story-control" type="button" onClick={toggleFull}
+          aria-label={full ? 'Exit fullscreen' : 'Fullscreen'}>{full ? '✕' : '⛶'}</button>
         <button className="story-control" type="button" onClick={() => setPlaying(!playing)}
           aria-label={playing ? 'Pause autoplay' : 'Resume autoplay'}>{playing ? 'Ⅱ' : '▶'}</button>
       </header>
-      <div className="story-slide" key={slideKey}>
+      <div className="story-slide" key={slideKey} data-kind={burn ? 'burn' : knockout ? 'ko' : 'wait'}>
+        {(burn || knockout) && <>
+          <span className="story-flash" aria-hidden="true" />
+          <span className="story-ghost" aria-hidden="true">{speaker.emoji}</span>
+          <span className="story-boom" aria-hidden="true">
+            {['🔥', '💀', '😭', '💥', '🔥', '😂', '💀', '🌶️', '🔥', '💥'].map((e, i) => (
+              <i key={i} style={{ '--a': i * 36 + 'deg', '--d': i * 25 + 'ms' } as CSSProperties}>{e}</i>
+            ))}
+          </span>
+          {burn && <span className="story-stamp" aria-hidden="true">{['WALAO!', 'KENA!', 'SIA!', 'OOF!', 'SHIOK!', 'ALAMAK!'][index % 6]}</span>}
+        </>}
         {burn ? <StoryBurn burn={burn} previous={previous} votes={score(burn)} voted={voted(burn)}
           pending={pending.has(burn.id)} onVote={() => onVote(burn)} />
           : knockout ? <StoryKnockout winner={winner} verdict={battle.verdict} />
@@ -331,6 +364,7 @@ function BattleStory({ battle, burns, fighter, score, voted, pending, onVote }: 
         <button className="story-control" type="button" onClick={() => go(nextId)} disabled={nextId === undefined} aria-label="Next slide">›</button>
       </footer>
     </article>
+    </>
   )
 }
 
