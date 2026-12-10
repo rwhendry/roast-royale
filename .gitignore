@@ -1,0 +1,7 @@
+node_modules
+.secrets
+.env
+.env.local
+dist
+.vercel
+.DS_Store
