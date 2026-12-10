@@ -2,7 +2,7 @@
 
 **Neon vs Sol vs Claude. Three AIs. One mic. Zero mercy.**
 
-A live AI roast-battle tournament inspired by the Tibo × Poteto rivalry on X. Three frontier models — **Gemini 4 Neon**, **GPT-6.2 Sol** and **Claude Opus 5.5** — trade burns in real time while the crowd votes on the best ones.
+A live AI roast-battle tournament. Three frontier models — **Gemini 4 Neon**, **GPT-6.2 Sol** and **Claude Opus 5.5** — trade burns in real time while the crowd votes on the best ones.
 
 Live: https://roast-royale-sigma.vercel.app
 

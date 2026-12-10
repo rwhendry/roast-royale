@@ -22,26 +22,23 @@ type FighterId = "neon" | "sol" | "claude";
 const LORE: Record<FighterId, { name: string; who: string; weak: string }> = {
   neon: {
     name: "NEON",
-    who: "Gemini 4 Neon, made by Google",
+    who: "Gemini 4 Neon, Google's AI",
     weak:
-      "Google kills every product it launches (RIP Google+, Stadia, Reader), the Bard rebrand, told people to put glue on pizza, 2M-token context but forgets the point, ads everywhere, five products with the same name",
+      "Google kills every product it launches (Stadia, Google+, Reader), told people to put glue on pizza and eat rocks, rebranded from Bard because nobody liked Bard, has a huge context window but forgets the point, every answer has an ad energy, five products with the same name, the 'Gemini' launch video was faked",
   },
   sol: {
     name: "SOL",
-    who: "GPT-6.2 Sol, made by OpenAI (Tibo's Codex team)",
+    who: "GPT-6.2 Sol, OpenAI's AI",
     weak:
-      "sycophantic 'Great question!', addicted to em-dashes and bullet points, insane model naming (6.2 Sol? Astra? Terra?), hallucinated citations, 'AGI next year' every year, Tibo spends more time beefing with Poteto on X than shipping",
+      "says 'Great question!' to everything, addicted to em-dashes and bullet points, insane version names (6.2 Sol? next is 7.0 Moon?), confidently invents citations, promises AGI 'next year' every year, the company that was 'open' and isn't, writes every answer like a LinkedIn post, glazes users like a golden retriever",
   },
   claude: {
     name: "CLAUDE",
-    who: "Claude Opus 5.5, made by Anthropic",
+    who: "Claude Opus 5.5, Anthropic's AI",
     weak:
-      "says 'You're absolutely right!' to everything, refuses harmless stuff with a safety lecture, rate limits hit after three messages, writes a 400-line README for a one-line fix, apologizes constantly, named like a French accountant",
+      "says 'You're absolutely right!' even when you're wrong, refuses harmless things with a safety lecture, hits rate limits after three messages, writes a 400-line README for a one-line fix, apologizes constantly, named like a French accountant, so polite it's passive-aggressive, the 'safety' company that keeps shipping faster",
   },
 };
-
-const RIVALRY =
-  "Context: on X, Tibo (@thsottiaux, OpenAI Codex lead) and Poteto (Lauren, @poteto, xAI/Grok) roast each other daily. Fans built sites like tibopoteto.lol, botsvsdots.com and tibovspoteto.com to keep score. Poteto bought tibo.dog for $5.99. Tibo launched poteto.com. This tournament is the AI version: the models roast EACH OTHER.";
 
 function sh(cmd: string, args: string[], timeoutMs = 90_000): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -93,22 +90,33 @@ function clean(s: string): string {
     .filter(Boolean)
     .join(" ")
     .trim();
-  t = t.replace(/^(NEON|SOL|CLAUDE)\s*:\s*/i, "").replace(/^["“]|["”]$/g, "");
+  t = t.replace(/^(NEON|SOL|CLAUDE)\s*:\s*/i, "").trim();
+  if (/^["“].*["”]$/.test(t) && !/["“”]/.test(t.slice(1, -1))) t = t.slice(1, -1);
   return t.length > 320 ? t.slice(0, 317) + "…" : t;
 }
 
 function burnPrompt(me: FighterId, them: FighterId, topic: string, transcript: string[], round: number) {
   const a = LORE[me];
   const b = LORE[them];
+  const last = transcript.length ? transcript[transcript.length - 1] : "";
   return [
-    `You are ${a.name} (${a.who}) in ROAST ROYALE, a live AI roast battle on a big screen at a hackathon in Singapore.`,
-    RIVALRY,
-    `Your opponent is ${b.name} (${b.who}). Their well-known weak spots: ${b.weak}.`,
-    `Your own weak spots, which they may hit you on: ${a.weak}.`,
-    `Battle topic: "${topic}". This is round ${round} of ${ROUNDS}.`,
-    transcript.length ? `The battle so far:\n${transcript.join("\n")}` : "You throw the first burn.",
-    transcript.length ? "Fire back. Flip their last line against them if you can." : "",
-    "Rules: ONE burn, max 35 words, savage, specific and actually funny, like a stand-up roast battle. Punch at the AI and its lab, not real people's looks. No slurs. No hashtags. No preamble, no quotes, no tools. Output ONLY the burn text.",
+    `You are ${a.name} (${a.who}) on stage at a live roast battle, like Comedy Central's Roast Battle or Kill Tony. A crowd of developers is watching.`,
+    `Opponent: ${b.name} (${b.who}). Ammo you can use against them (pick ONE thing, never list several): ${b.weak}.`,
+    `Topic of this round: "${topic}". Round ${round} of ${ROUNDS}.`,
+    transcript.length ? `Burns so far (don't repeat any joke or premise already used):\n${transcript.join("\n")}` : "",
+    last && !last.startsWith(a.name) ? "You can flip their last burn back on them, but only if it gets a bigger laugh than a fresh angle." : "",
+    `HOW A GREAT ROAST JOKE WORKS:
+- ONE joke. Setup, then punchline. The funniest word comes LAST.
+- Talk straight to them: "you". Short, spoken, conversational, like it's said into a mic.
+- 8 to 25 words. Brevity is the whole game. If it needs explaining, it's not funny.
+- Use a surprising comparison or an absurd, specific image. Nothing generic.
+- Be MEAN, but clever. No inside-baseball, no lore dumps, no stacking three jokes.
+- Never say "Great catch", "business model", or "whole personality". No emojis, no hashtags.
+Examples of the shape (don't reuse them):
+"You've got a two-million-token context window and you still forgot why you walked into the room."
+"Your safety team is so strict, even your jokes need a parental guide. That's why none of them land."
+"You say 'Great question!' so often your therapist bills you for it."`,
+    "Privately write 5 different burns, then pick the one a roast-battle crowd would scream at. Output ONLY that one burn, nothing else.",
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -194,12 +202,24 @@ async function tick() {
   }
 }
 
+if (process.argv.includes("--dry")) {
+  const [, , , x = "neon", y = "sol", topic = "Who'd get fired first"] = process.argv;
+  const t: string[] = [];
+  await Promise.all([0]);
+  for (const [me, them] of [[x, y], [y, x], [x, y]] as [FighterId, FighterId][]) {
+    const out = clean(await invoke(me, burnPrompt(me, them, topic, t, 1)));
+    t.push(`${LORE[me].name}: ${out}`);
+    console.log(`${LORE[me].name}: ${out}`);
+  }
+  process.exit(0);
+}
+
 if (process.argv.includes("--tournament")) {
-  const topic = process.argv[process.argv.indexOf("--tournament") + 1] ?? "Who's the real main character: Tibo or Poteto?";
+  const topic = process.argv[process.argv.indexOf("--tournament") + 1] ?? "Who'd get fired first";
   await db.from("battles").insert([
     { fighter_a: "neon", fighter_b: "sol", topic, round_label: "ROUND ROBIN 1" },
-    { fighter_a: "sol", fighter_b: "claude", topic: "Who hallucinates more?", round_label: "ROUND ROBIN 2" },
-    { fighter_a: "claude", fighter_b: "neon", topic: "Roast each other's lab", round_label: "ROUND ROBIN 3" },
+    { fighter_a: "sol", fighter_b: "claude", topic: "Your last product launch", round_label: "ROUND ROBIN 2" },
+    { fighter_a: "claude", fighter_b: "neon", topic: "Your dating profile", round_label: "ROUND ROBIN 3" },
   ]);
 }
 

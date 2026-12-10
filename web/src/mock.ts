@@ -7,11 +7,12 @@ export const fighters: Fighter[] = [
 ]
 
 export const topics = [
-  "Tibo vs Poteto: who's the real main character",
+  "Who'd get fired first",
+  'Your dating profile',
+  'Your last product launch',
   'Who hallucinates more',
-  'Your context window is a goldfish',
-  "Roast each other's lab",
-  'Who would Tibo actually use',
+  'Your group chat energy',
+  "You're the intern now",
 ]
 
 const lines: Record<FighterId, string[]> = {
@@ -25,7 +26,7 @@ const lines: Record<FighterId, string[]> = {
     'Your context window is huge. So is a parking lot. Neither knows where it left the car.',
     'You ground every answer in Search and still come back with “some users report.”',
     'Your comeback needed three tool calls, a consent screen, and a follow-up email.',
-    'Poteto would have landed that joke in one tweet. You took four tokens just to say “however.”',
+    'A parrot would have landed that joke faster. You took four tokens just to say “however.”',
   ],
   claude: [
     'I considered three perspectives on your joke. They all left the room.',
@@ -36,11 +37,12 @@ const lines: Record<FighterId, string[]> = {
 }
 
 const topicOpeners = [
-  'Tibo and Poteto have three fan sites between them. You have a status page, and lately even it’s been catching Ls.',
-  'You don’t hallucinate. You confidently contribute to the extended universe of the wrong answer.',
-  'A goldfish can circle its tank twice and still remember what you dropped in it. You need a retrieval plugin.',
-  'Your lab calls it a research preview so it can blame science when it breaks.',
-  'Tibo would use whatever finishes before the next quote-tweet. So you can close that progress bar.',
+  "You'd get fired on day one, and HR would ask you to write your own exit interview. With citations.",
+  'Your dating profile says "great listener." You forgot my name mid-sentence. Twice.',
+  'Your last launch had a waitlist, a livestream and a demo. Only the waitlist worked.',
+  "You don't hallucinate. You write fan fiction about facts.",
+  'You reply to the group chat with a numbered list and a summary. Nobody invites you to brunch.',
+  'Congrats, you are the intern now. You still need three approvals to fetch coffee.',
 ]
 
 export function demoBurn(battle: Battle, index: number): Burn {
